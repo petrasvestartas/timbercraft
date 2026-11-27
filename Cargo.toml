@@ -1,0 +1,12 @@
+[package]
+name = "timbercraft"
+version = "0.1.0"
+edition = "2024"
+description = "Open-source timber design and fabrication software"
+license = "MIT"
+repository = "https://github.com/petrasvestartas/timbercraft"
+readme = "README.md"
+keywords = ["timber", "cad", "fabrication", "geometry"]
+categories = ["science", "graphics"]
+
+[dependencies]
