@@ -2,3 +2,7 @@
 	path = wood
 	url = https://github.com/petrasvestartas/wood.git
 	branch = main
+[submodule "laika"]
+	path = laika
+	url = https://github.com/petrasvestartas/laika.git
+	branch = main
