@@ -57,13 +57,30 @@ push_repo() {
   local committed=""
   if [ -n "$(git status --porcelain)" ]; then
     git add -A
-    if ! check_large_files; then
+    # Record a submodule's new commit only if it is on the submodule's
+    # origin/${target}: a submodule checked out on a feature branch (or one
+    # whose push failed) must not move the pin on ${target}.
+    if [ -f .gitmodules ]; then
+      local sub
+      for sub in $(git config --file .gitmodules --get-regexp '\.path$' | awk '{print $2}'); do
+        [ -e "$sub/.git" ] || continue
+        git diff --cached --quiet -- "$sub" && continue
+        if ! git -C "$sub" merge-base --is-ancestor HEAD "origin/${target}" 2>/dev/null; then
+          git reset -q -- "$sub"
+          echo "NOTE: ${sub} is at $(git -C "$sub" rev-parse --short HEAD) [$(git -C "$sub" symbolic-ref --quiet --short HEAD || echo detached)], not on its origin/${target}: pin left unchanged."
+        fi
+      done
+    fi
+    if [ -z "$(git diff --cached --name-only)" ]; then
+      echo "No changes to commit."
+    elif ! check_large_files; then
       git reset -q
       echo "SKIPPED: ${name} has large files"
       FAILED="$FAILED ${name}(large-files)"
       return
+    else
+      git "${GIT_ID[@]}" commit -q -m "$m" && committed=1 && echo "Committed."
     fi
-    git "${GIT_ID[@]}" commit -q -m "$m" && committed=1 && echo "Committed."
   fi
 
   # A clean detached checkout sits at the commit its parent pins: leave it.
